@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="notifications-page-container">
+    <div class="notifications-card glass-panel">
+        <div class="notifications-header">
+            <div>
+                <h2><i class="fa-solid fa-bell"></i> Notifications</h2>
+                <p>Stay up to date with replies to your help requests and messages.</p>
+            </div>
+            
+            {% if notifications %}
+                <form action="{{ url_for('main.mark_all_notifications_read') }}" method="POST">
+                    <button type="submit" class="btn btn-secondary btn-sm">
+                        <i class="fa-solid fa-envelope-open"></i> Mark all as read
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+
+        {% if notifications %}
+            <div class="notifications-list">
+                {% for notif in notifications %}
+                    <div class="notification-row {% if not notif.is_read %}unread{% endif %}" id="notif-{{ notif.id }}">
+                        <div class="notif-icon-col">
+                            {% if notif.type == 'reply_help' or notif.type == 'reply_threaded' %}
+                                <i class="fa-solid fa-comment-dots notif-icon reply-icon"></i>
+                            {% else %}
+                                <i class="fa-solid fa-bell notif-icon default-icon"></i>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="notif-content-col">
+                            <p class="notif-message">
+                                {% if notif.link %}
+                                    <a href="{{ notif.link }}" class="notif-link-action" data-notif-id="{{ notif.id }}">{{ notif.message }}</a>
+                                {% else %}
+                                    {{ notif.message }}
+                                {% endif %}
+                            </p>
+                            <span class="notif-time"><i class="fa-regular fa-clock"></i> {{ notif.created_at.strftime('%b %d, %Y at %I:%M %p') }}</span>
+                        </div>
+                        
+                        <div class="notif-actions-col">
+                            {% if not notif.is_read %}
+                                <button class="mark-read-btn" data-notif-id="{{ notif.id }}" title="Mark as read">
+                                    <i class="fa-solid fa-check"></i>
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fa-regular fa-bell-slash empty-icon"></i>
+                <h3>All caught up!</h3>
+                <p>You have no notifications at the moment. When students reply to your help requests, they'll show up here.</p>
+                <a href="{{ url_for('main.index') }}" class="btn btn-primary">Explore Projects</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Mark individual notification as read via AJAX when clicking mark-read button
+        const markReadButtons = document.querySelectorAll('.mark-read-btn');
+        markReadButtons.forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const notifId = btn.getAttribute('data-notif-id');
+                if (!notifId) return;
+                
+                await markAsRead(notifId);
+            });
+        });
+
+        // Mark read when clicking the notification link
+        const linkActions = document.querySelectorAll('.notif-link-action');
+        linkActions.forEach(link => {
+            link.addEventListener('click', async (e) => {
+                const notifId = link.getAttribute('data-notif-id');
+                const row = document.getElementById(`notif-${notifId}`);
+                if (row && row.classList.contains('unread')) {
+                    // Mark read in background before navigation
+                    e.preventDefault();
+                    const targetHref = link.getAttribute('href');
+                    
+                    try {
+                        const response = await fetch(`/notifications/read/${notifId}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        });
+                        if (response.ok) {
+                            window.location.href = targetHref;
+                        } else {
+                            window.location.href = targetHref; // Fallback navigation
+                        }
+                    } catch (err) {
+                        window.location.href = targetHref; // Fallback navigation
+                    }
+                }
+            });
+        });
+
+        async function markAsRead(id) {
+            const row = document.getElementById(`notif-${id}`);
+            const btn = row.querySelector('.mark-read-btn');
+            
+            try {
+                const response = await fetch(`/notifications/read/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                if (response.ok) {
+                    // Transition styling
+                    row.classList.remove('unread');
+                    if (btn) btn.remove();
+                    
+                    // Update unread count in header/navbar badge
+                    const badge = document.querySelector('.navbar-notif-badge');
+                    if (badge) {
+                        let count = parseInt(badge.textContent) - 1;
+                        if (count <= 0) {
+                            badge.remove();
+                        } else {
+                            badge.textContent = count;
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error("Error marking notification read:", err);
+            }
+        }
+    });
+</script>
+{% endblock %}

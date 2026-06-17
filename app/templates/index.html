@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Projects | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="homepage-container">
+    <!-- Hero Header -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Showcase Your Code. <br><span class="gradient-text">Inspire the Campus.</span></h1>
+            <p>A hub for student developers to present their side projects, build portfolios, and receive feedback from peers.</p>
+            <div class="hero-actions">
+                <a href="{{ url_for('project.create_project') }}" class="btn btn-primary btn-large">
+                    <i class="fa-solid fa-paper-plane"></i> Share Your Project
+                </a>
+                <a href="#explore-section" class="btn btn-secondary btn-large">
+                    Explore Gallery
+                </a>
+            </div>
+        </div>
+        <div class="hero-graphics">
+            <!-- Sleek CSS design patterns -->
+            <div class="glow-sphere sphere-1"></div>
+            <div class="glow-sphere sphere-2"></div>
+            <div class="code-card-preview">
+                <div class="window-header">
+                    <span class="dot dot-red"></span>
+                    <span class="dot dot-yellow"></span>
+                    <span class="dot dot-green"></span>
+                    <span class="window-title">AppShowcase.js</span>
+                </div>
+                <pre><code><span class="keyword">const</span> project = {
+  title: <span class="string">"AI Portfolio"</span>,
+  developer: <span class="string">"Student Creator"</span>,
+  status: <span class="string">"Launched 🚀"</span>,
+  stars: <span class="number">128</span>
+};</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Directory Section -->
+    <section id="explore-section" class="explore-section">
+        <div class="section-header">
+            <div class="title-area">
+                <h2>Browse Student Creations</h2>
+                {% if search_query %}
+                    <p class="search-result-info">Search results for: <strong>"{{ search_query }}"</strong> <a href="{{ url_for('main.index') }}" class="clear-search-btn"><i class="fa-solid fa-circle-xmark"></i> Clear</a></p>
+                {% elif current_tag %}
+                    <p class="search-result-info">Filtering by tag: <span class="active-filter-tag">{{ current_tag }}</span> <a href="{{ url_for('main.index') }}" class="clear-search-btn"><i class="fa-solid fa-circle-xmark"></i> Clear</a></p>
+                {% else %}
+                    <p>Discover web apps, CLI tools, ML models, and games built by classmates.</p>
+                {% endif %}
+            </div>
+            
+            <div class="filter-controls">
+                <div class="sort-options">
+                    <span class="control-label">Sort by:</span>
+                    <a href="{{ url_for('main.index', q=search_query, tag=current_tag, sort='latest') }}" class="sort-btn {% if current_sort == 'latest' %}active{% endif %}">
+                        <i class="fa-solid fa-clock"></i> Newest
+                    </a>
+                    <a href="{{ url_for('main.index', q=search_query, tag=current_tag, sort='popular') }}" class="sort-btn {% if current_sort == 'popular' %}active{% endif %}">
+                        <i class="fa-solid fa-fire"></i> Most Liked
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="explore-layout">
+            <!-- Sidebar Filters -->
+            <aside class="tags-sidebar">
+                <div class="sidebar-card">
+                    <h3><i class="fa-solid fa-tags"></i> Popular Tags</h3>
+                    <div class="tags-cloud">
+                        <a href="{{ url_for('main.index', q=search_query, sort=current_sort) }}" class="sidebar-tag {% if not current_tag %}active{% endif %}">
+                            All Tags
+                        </a>
+                        {% for tag in tags %}
+                            <a href="{{ url_for('main.index', q=search_query, tag=tag, sort=current_sort) }}" class="sidebar-tag {% if current_tag == tag %}active{% endif %}">
+                                {{ tag }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Projects Grid -->
+            <div class="projects-grid-wrapper">
+                {% if projects %}
+                    <div class="projects-grid">
+                        {% for project in projects %}
+                            <article class="project-card">
+                                <a href="{{ url_for('project.view_project', project_id=project.id) }}" class="card-image-link">
+                                    <div class="card-image-container">
+                                        {% if project.image_filename %}
+                                            <img src="{{ url_for('static', filename='uploads/' + project.image_filename) }}" alt="{{ project.title }}" loading="lazy">
+                                        {% else %}
+                                            <div class="card-placeholder-gradient">
+                                                <i class="fa-solid fa-laptop-code"></i>
+                                            </div>
+                                        {% endif %}
+                                        <div class="card-overlay">
+                                            <span class="btn-view-project">View Details</span>
+                                        </div>
+                                    </div>
+                                </a>
+                                
+                                <div class="card-body">
+                                    <div class="card-meta">
+                                        <a href="{{ url_for('main.student_profile', username=project.author.username) }}" class="card-author">
+                                            <span class="author-avatar-sm">{{ project.author.username[0].upper() }}</span>
+                                            <span>@{{ project.author.username }}</span>
+                                        </a>
+                                        <span class="card-date">{{ project.created_at.strftime('%b %d, %Y') }}</span>
+                                    </div>
+                                    
+                                    <h3 class="card-title">
+                                        <a href="{{ url_for('project.view_project', project_id=project.id) }}">{{ project.title }}</a>
+                                    </h3>
+                                    
+                                    <p class="card-tagline">{{ project.tagline }}</p>
+                                    
+                                    <div class="card-tags">
+                                        {% for tag in project.tag_list[:3] %}
+                                            <a href="{{ url_for('main.index', tag=tag) }}" class="project-tag">{{ tag }}</a>
+                                        {% endfor %}
+                                        {% if project.tag_list|length > 3 %}
+                                            <span class="tag-overflow">+{{ project.tag_list|length - 3 }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="card-footer">
+                                    <div class="card-actions">
+                                        <!-- Interactive Likes (AJAX enabled) -->
+                                        <button class="action-btn like-btn {% if current_user.is_authenticated and project.likes.filter_by(user_id=current_user.id).first() %}active{% endif %}" 
+                                                data-project-id="{{ project.id }}"
+                                                title="Like this project">
+                                            <i class="fa-regular fa-heart icon-unliked"></i>
+                                            <i class="fa-solid fa-heart icon-liked"></i>
+                                            <span class="count">{{ project.get_likes_count() }}</span>
+                                        </button>
+                                        
+                                        <!-- Interactive Bookmarks (AJAX enabled) -->
+                                        <button class="action-btn bookmark-btn {% if current_user.is_authenticated and project.bookmarks.filter_by(user_id=current_user.id).first() %}active{% endif %}" 
+                                                data-project-id="{{ project.id }}"
+                                                title="Bookmark this project">
+                                            <i class="fa-regular fa-bookmark icon-unbookmarked"></i>
+                                            <i class="fa-solid fa-bookmark icon-bookmarked"></i>
+                                            <span class="count">{{ project.get_bookmarks_count() }}</span>
+                                        </button>
+                                    </div>
+                                    
+                                    {% if project.github_link %}
+                                        <a href="{{ project.github_link }}" target="_blank" rel="noopener noreferrer" class="card-github-link" title="GitHub Repo">
+                                            <i class="fa-brands fa-github"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fa-regular fa-folder-open empty-icon"></i>
+                        <h3>No projects found</h3>
+                        <p>We couldn't find any projects matching your criteria. Be the first to post a new project!</p>
+                        <a href="{{ url_for('project.create_project') }}" class="btn btn-primary">
+                            <i class="fa-solid fa-plus"></i> Submit a Project
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

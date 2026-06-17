@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Community Help Hub | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="help-hub-container">
+    <!-- Hub Header -->
+    <header class="help-hub-header">
+        <div class="header-text">
+            <h1>Community Help & Guidance</h1>
+            <p>Stuck on a bug? Need deployment advice? Ask for help or provide guidance to fellow students.</p>
+        </div>
+        <a href="{{ url_for('community.create_help_request') }}" class="btn btn-primary">
+            <i class="fa-solid fa-circle-question"></i> Ask for Help
+        </a>
+    </header>
+
+    <!-- Search and Filters Section -->
+    <section class="help-filters-section glass-panel">
+        <form action="{{ url_for('community.help_index') }}" method="GET" class="help-search-filter-form">
+            <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" name="q" placeholder="Search questions, errors, or tech stack..." value="{{ search_query }}">
+            </div>
+            
+            <div class="category-select-wrapper">
+                <select name="category" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if current_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-secondary">Search</button>
+            {% if search_query or current_category %}
+                <a href="{{ url_for('community.help_index') }}" class="btn btn-danger btn-clear-filters" title="Clear Filters">
+                    <i class="fa-solid fa-circle-xmark"></i> Clear
+                </a>
+            {% endif %}
+        </form>
+    </section>
+
+    <!-- Help Requests Listing -->
+    <section class="help-requests-list-wrapper">
+        {% if help_requests %}
+            <div class="help-requests-list">
+                {% for request in help_requests %}
+                    <article class="help-request-row glass-panel">
+                        <div class="request-main-info">
+                            <div class="request-meta-header">
+                                <span class="badge category-badge cat-{{ request.category.lower().replace('/', '-') }}">{{ request.category }}</span>
+                                <span class="request-time"><i class="fa-regular fa-clock"></i> {{ request.created_at.strftime('%b %d, %Y') }}</span>
+                            </div>
+                            
+                            <h2 class="request-title-link">
+                                <a href="{{ url_for('community.view_help_request', request_id=request.id) }}">{{ request.title }}</a>
+                            </h2>
+                            
+                            <p class="request-snippet">{{ request.content[:220] }}{% if request.content|length > 220 %}...{% endif %}</p>
+                            
+                            <div class="request-author-row">
+                                <a href="{{ url_for('main.student_profile', username=request.author.username) }}" class="request-author">
+                                    <span class="author-avatar-sm">{{ request.author.username[0].upper() }}</span>
+                                    <span class="username-text">@{{ request.author.username }}</span>
+                                    {% if request.author.is_online %}
+                                        <span class="online-status-dot" title="Online"></span>
+                                    {% endif %}
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="request-stats-col">
+                            <div class="stat-box replies-stat">
+                                <span class="stat-num">{{ request.replies.count() }}</span>
+                                <span class="stat-label">replies</span>
+                            </div>
+                            <a href="{{ url_for('community.view_help_request', request_id=request.id) }}" class="btn btn-secondary btn-sm btn-respond">
+                                View & Reply
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state glass-panel">
+                <i class="fa-solid fa-circle-question empty-icon"></i>
+                <h3>No help requests found</h3>
+                <p>There are no active questions matching your filters. Have a question yourself? Post it now!</p>
+                <a href="{{ url_for('community.create_help_request') }}" class="btn btn-primary">
+                    Ask a Question
+                </a>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

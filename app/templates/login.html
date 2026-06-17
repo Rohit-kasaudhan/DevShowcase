@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>Welcome Back</h2>
+            <p>Log in to manage your projects and engage with other students.</p>
+        </div>
+        
+        <form action="{{ url_for('auth.login', next=request.args.get('next', '')) }}" method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="email_or_username"><i class="fa-solid fa-user-tag"></i> Username or Email</label>
+                <input type="text" id="email_or_username" name="email_or_username" placeholder="john@university.edu or johndoe" required autocomplete="username">
+            </div>
+            
+            <div class="form-group">
+                <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+            
+            <div class="form-row">
+                <div class="checkbox-container">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Remember me</label>
+                </div>
+            </div>
+            
+            <button type="submit" class="auth-submit-btn">
+                <span>Log In</span> <i class="fa-solid fa-right-to-bracket"></i>
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Don't have an account yet? <a href="{{ url_for('auth.register') }}">Register now</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

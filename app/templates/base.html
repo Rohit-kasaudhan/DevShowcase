@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DevShowcase | Student Project Hub{% endblock %}</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('main.index') }}" class="nav-logo">
+                <i class="fa-solid fa-code nav-logo-icon"></i>
+                <span>DevShowcase</span>
+            </a>
+            
+            <div class="nav-search-bar">
+                <form action="{{ url_for('main.index') }}" method="GET" class="search-form">
+                    <input type="text" name="q" placeholder="Search projects, skills, tools..." value="{{ search_query or '' }}">
+                    <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </form>
+            </div>
+            
+            <div class="nav-links">
+                <a href="{{ url_for('main.index') }}" class="nav-link {% if request.blueprint == 'main' and request.endpoint == 'main.index' %}active{% endif %}">
+                    <i class="fa-solid fa-compass"></i> Explore
+                </a>
+                <a href="{{ url_for('community.help_index') }}" class="nav-link {% if request.blueprint == 'community' and request.endpoint == 'community.help_index' %}active{% endif %}">
+                    <i class="fa-solid fa-circle-question"></i> Help Hub
+                </a>
+                <a href="{{ url_for('community.chatroom') }}" class="nav-link {% if request.blueprint == 'community' and request.endpoint == 'community.chatroom' %}active{% endif %}">
+                    <i class="fa-solid fa-comments"></i> Chat
+                </a>
+                
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('main.notifications_list') }}" class="nav-link {% if request.endpoint == 'main.notifications_list' %}active{% endif %}" style="position: relative;">
+                        <i class="fa-solid fa-bell"></i>
+                        {% if unread_notifications_count > 0 %}
+                            <span class="navbar-notif-badge" style="position: absolute; top: -6px; right: -8px; background: var(--color-danger); color: white; border-radius: 50%; font-size: 0.7rem; padding: 1px 5px; font-weight: 700; border: 1px solid var(--bg-main);">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{{ url_for('main.dashboard') }}" class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+                        <i class="fa-solid fa-cubes"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('project.create_project') }}" class="nav-btn">
+                        <i class="fa-solid fa-plus"></i> Submit Project
+                    </a>
+                    
+                    <div class="user-menu-wrapper">
+                        <div class="user-trigger">
+                            <span class="user-avatar-initial">{{ current_user.username[0].upper() }}</span>
+                            <span class="username-text">{{ current_user.username }}</span>
+                            <i class="fa-solid fa-chevron-down arrow-icon"></i>
+                        </div>
+                        <div class="user-dropdown">
+                            <a href="{{ url_for('main.student_profile', username=current_user.username) }}">
+                                <i class="fa-solid fa-user"></i> My Profile
+                            </a>
+                            <a href="{{ url_for('main.about') }}">
+                                <i class="fa-solid fa-info-circle"></i> About Developer
+                            </a>
+                            <a href="{{ url_for('auth.logout') }}" class="logout-link">
+                                <i class="fa-solid fa-right-from-bracket"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('main.about') }}" class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}">
+                        About Creator
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}">
+                        Login
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="nav-btn">
+                        Register
+                    </a>
+                {% endif %}
+            </div>
+            
+            <!-- Mobile Menu Toggle -->
+            <button class="mobile-menu-toggle" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Dropdown Menu -->
+        <div class="mobile-nav-menu">
+            <form action="{{ url_for('main.index') }}" method="GET" class="mobile-search-form">
+                <input type="text" name="q" placeholder="Search projects..." value="{{ search_query or '' }}">
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+            <a href="{{ url_for('main.index') }}" class="mobile-link">Explore</a>
+            <a href="{{ url_for('community.help_index') }}" class="mobile-link">Help Hub</a>
+            <a href="{{ url_for('community.chatroom') }}" class="mobile-link">Chatroom</a>
+            <a href="{{ url_for('main.about') }}" class="mobile-link">About Developer</a>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('main.notifications_list') }}" class="mobile-link">Notifications</a>
+                <a href="{{ url_for('main.dashboard') }}" class="mobile-link">Dashboard</a>
+                <a href="{{ url_for('main.student_profile', username=current_user.username) }}" class="mobile-link">My Profile</a>
+                <a href="{{ url_for('project.create_project') }}" class="mobile-btn">Submit Project</a>
+                <a href="{{ url_for('auth.logout') }}" class="mobile-link logout-link">Logout</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="mobile-link">Login</a>
+                <a href="{{ url_for('auth.register') }}" class="mobile-btn">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="flash-messages-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message alert-{{ category }}">
+                        <span class="flash-text">{{ message }}</span>
+                        <button class="flash-close-btn" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="{{ url_for('main.index') }}"><i class="fa-solid fa-code"></i> DevShowcase</a>
+                <p>Empowering student developers to share, inspire, and build together.</p>
+            </div>
+            
+            <div class="footer-links">
+                <h3>Platform & Community</h3>
+                <a href="{{ url_for('main.index') }}">Explore Gallery</a>
+                <a href="{{ url_for('community.help_index') }}">Help & Guidance Hub</a>
+                <a href="{{ url_for('community.chatroom') }}">Global Chatroom</a>
+                <a href="{{ url_for('main.about') }}">About Developer</a>
+            </div>
+            
+            <div class="footer-info">
+                <h3>Contact Developer</h3>
+                <div class="footer-contact-details" style="font-size: 0.9rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.5rem;">
+                    <p><i class="fa-solid fa-envelope"></i> <a href="mailto:ksdrohit28@gmail.com">ksdrohit28@gmail.com</a></p>
+                    <p><i class="fa-brands fa-linkedin"></i> <a href="https://linkedin.com/in/rohit-kasaudhan/" target="_blank" rel="noopener noreferrer">linkedin.com/in/rohit-kasaudhan/</a></p>
+                    <p><i class="fa-solid fa-globe"></i> <a href="https://rohitkasaudhan.com.np" target="_blank" rel="noopener noreferrer">rohitkasaudhan.com.np</a></p>
+                </div>
+                <div class="footer-action" style="margin-top: 1rem;">
+                    <a href="https://rohitkasaudhan.com.np" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                        Visit Website <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Vanilla Javascript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+        <div class="user-profile-summary">
+            <span class="user-large-avatar">{{ current_user.username[0].upper() }}</span>
+            <div class="user-details">
+                <h1>Welcome back, <span class="gradient-text">{{ current_user.username }}</span></h1>
+                <p class="user-bio">{{ current_user.bio }}</p>
+                <div class="user-joined">
+                    <i class="fa-regular fa-calendar-days"></i> Joined {{ current_user.created_at.strftime('%B %Y') }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <span class="stat-num">{{ my_projects|length }}</span>
+                <span class="stat-label">Projects Posted</span>
+            </div>
+            <div class="stat-card">
+                {% set total_likes = namespace(value=0) %}
+                {% for p in my_projects %}
+                    {% set total_likes.value = total_likes.value + p.get_likes_count() %}
+                {% endfor %}
+                <span class="stat-num">{{ total_likes.value }}</span>
+                <span class="stat-label">Total Likes Received</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Dashboard Tabs -->
+    <div class="dashboard-tabs-wrapper">
+        <div class="tab-triggers">
+            <button class="tab-btn active" data-target="my-projects-tab">
+                <i class="fa-solid fa-code"></i> My Projects ({{ my_projects|length }})
+            </button>
+            <button class="tab-btn" data-target="bookmarks-tab">
+                <i class="fa-solid fa-bookmark"></i> Bookmarked Projects ({{ bookmarked_projects|length }})
+            </button>
+        </div>
+        
+        <div class="tab-content-container">
+            <!-- My Projects Tab -->
+            <div id="my-projects-tab" class="tab-panel active">
+                <div class="tab-actions-header">
+                    <h2>Manage Your Projects</h2>
+                    <a href="{{ url_for('project.create_project') }}" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-plus"></i> Submit New Project
+                    </a>
+                </div>
+                
+                {% if my_projects %}
+                    <div class="projects-list">
+                        {% for project in my_projects %}
+                            <div class="dashboard-project-row">
+                                <div class="row-image">
+                                    {% if project.image_filename %}
+                                        <img src="{{ url_for('static', filename='uploads/' + project.image_filename) }}" alt="{{ project.title }}">
+                                    {% else %}
+                                        <div class="row-placeholder">
+                                            <i class="fa-solid fa-laptop-code"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="row-info">
+                                    <h3><a href="{{ url_for('project.view_project', project_id=project.id) }}">{{ project.title }}</a></h3>
+                                    <p class="row-tagline">{{ project.tagline }}</p>
+                                    <span class="row-date"><i class="fa-regular fa-clock"></i> Posted on {{ project.created_at.strftime('%b %d, %Y') }}</span>
+                                </div>
+                                <div class="row-stats">
+                                    <span class="stat-pill"><i class="fa-solid fa-heart"></i> {{ project.get_likes_count() }}</span>
+                                    <span class="stat-pill"><i class="fa-solid fa-bookmark"></i> {{ project.get_bookmarks_count() }}</span>
+                                </div>
+                                <div class="row-actions">
+                                    <a href="{{ url_for('project.view_project', project_id=project.id) }}" class="btn-icon btn-view" title="View Project">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                    <a href="{{ url_for('project.edit_project', project_id=project.id) }}" class="btn-icon btn-edit" title="Edit Project">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </a>
+                                    <form action="{{ url_for('project.delete_project', project_id=project.id) }}" method="POST" class="delete-form-inline" onsubmit="return confirm('Are you sure you want to delete this project? This action cannot be undone.');">
+                                        <button type="submit" class="btn-icon btn-delete" title="Delete Project">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fa-solid fa-code empty-icon"></i>
+                        <h3>You haven't posted any projects yet</h3>
+                        <p>Share your hard work with the developer community! Submit a project to show it on your profile and homepage.</p>
+                        <a href="{{ url_for('project.create_project') }}" class="btn btn-primary">
+                            <i class="fa-solid fa-plus"></i> Submit Your First Project
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <!-- Bookmarked Projects Tab -->
+            <div id="bookmarks-tab" class="tab-panel">
+                <div class="tab-actions-header">
+                    <h2>Your Bookmarks</h2>
+                    <p>Projects you've saved to inspect later.</p>
+                </div>
+                
+                {% if bookmarked_projects %}
+                    <div class="projects-grid">
+                        {% for project in bookmarked_projects %}
+                            <article class="project-card">
+                                <a href="{{ url_for('project.view_project', project_id=project.id) }}" class="card-image-link">
+                                    <div class="card-image-container">
+                                        {% if project.image_filename %}
+                                            <img src="{{ url_for('static', filename='uploads/' + project.image_filename) }}" alt="{{ project.title }}" loading="lazy">
+                                        {% else %}
+                                            <div class="card-placeholder-gradient">
+                                                <i class="fa-solid fa-laptop-code"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </a>
+                                
+                                <div class="card-body">
+                                    <div class="card-meta">
+                                        <a href="{{ url_for('main.student_profile', username=project.author.username) }}" class="card-author">
+                                            <span class="author-avatar-sm">{{ project.author.username[0].upper() }}</span>
+                                            <span>@{{ project.author.username }}</span>
+                                        </a>
+                                        <span class="card-date">{{ project.created_at.strftime('%b %d, %Y') }}</span>
+                                    </div>
+                                    
+                                    <h3 class="card-title">
+                                        <a href="{{ url_for('project.view_project', project_id=project.id) }}">{{ project.title }}</a>
+                                    </h3>
+                                    
+                                    <p class="card-tagline">{{ project.tagline }}</p>
+                                </div>
+                                
+                                <div class="card-footer">
+                                    <div class="card-actions">
+                                        <button class="action-btn like-btn {% if current_user.is_authenticated and project.likes.filter_by(user_id=current_user.id).first() %}active{% endif %}" 
+                                                data-project-id="{{ project.id }}">
+                                            <i class="fa-regular fa-heart icon-unliked"></i>
+                                            <i class="fa-solid fa-heart icon-liked"></i>
+                                            <span class="count">{{ project.get_likes_count() }}</span>
+                                        </button>
+                                        
+                                        <button class="action-btn bookmark-btn {% if current_user.is_authenticated and project.bookmarks.filter_by(user_id=current_user.id).first() %}active{% endif %}" 
+                                                data-project-id="{{ project.id }}">
+                                            <i class="fa-regular fa-bookmark icon-unbookmarked"></i>
+                                            <i class="fa-solid fa-bookmark icon-bookmarked"></i>
+                                            <span class="count">{{ project.get_bookmarks_count() }}</span>
+                                        </button>
+                                    </div>
+                                    
+                                    {% if project.github_link %}
+                                        <a href="{{ project.github_link }}" target="_blank" rel="noopener noreferrer" class="card-github-link">
+                                            <i class="fa-brands fa-github"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fa-regular fa-bookmark empty-icon"></i>
+                        <h3>No bookmarks yet</h3>
+                        <p>When you explore the gallery, you can bookmark projects you find inspiring to view them here.</p>
+                        <a href="{{ url_for('main.index') }}" class="btn btn-secondary">
+                            Explore Projects
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Register | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>Create an Account</h2>
+            <p>Join DevShowcase to showcase your projects and connect with peers.</p>
+        </div>
+        
+        <form action="{{ url_for('auth.register') }}" method="POST" class="auth-form">
+            <div class="form-group">
+                <label for="username"><i class="fa-solid fa-user"></i> Username *</label>
+                <input type="text" id="username" name="username" placeholder="johndoe" required autocomplete="username">
+                <span class="field-hint">Letters, numbers, and underscores only. Unique.</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="email"><i class="fa-solid fa-envelope"></i> Email Address *</label>
+                <input type="email" id="email" name="email" placeholder="john@university.edu" required autocomplete="email">
+            </div>
+            
+            <div class="form-group">
+                <label for="password"><i class="fa-solid fa-lock"></i> Password *</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="new-password">
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm_password"><i class="fa-solid fa-shield"></i> Confirm Password *</label>
+                <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" required autocomplete="new-password">
+            </div>
+            
+            <div class="form-group">
+                <label for="bio"><i class="fa-solid fa-address-card"></i> About You (Short Bio)</label>
+                <textarea id="bio" name="bio" placeholder="E.g., Computer Science sophomore interested in Web Development and Machine Learning." rows="3"></textarea>
+            </div>
+            
+            <button type="submit" class="auth-submit-btn">
+                <span>Sign Up</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Log In</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}Community Chatroom | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="chat-page-container">
+    <div class="chat-layout glass-panel">
+        <!-- Main Chat Area -->
+        <div class="chat-main-panel">
+            <div class="chat-header">
+                <h2><i class="fa-regular fa-comments"></i> Global Community Chat</h2>
+                <p>Chat in real-time with other student developers online.</p>
+            </div>
+            
+            <!-- Chat Logs Viewport -->
+            <div class="chat-messages-viewport" id="chat-messages-viewport">
+                <div class="chat-loading">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Loading messages...
+                </div>
+            </div>
+            
+            <!-- Message Composer -->
+            <div class="chat-composer-box">
+                <form id="chat-form" class="chat-composer-form">
+                    <input type="text" id="chat-input" placeholder="Type a message... (press Enter to send)" maxlength="1000" required autocomplete="off">
+                    <button type="submit" class="btn btn-primary" id="chat-send-btn">
+                        <i class="fa-solid fa-paper-plane"></i> Send
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Chat Sidebar: Online Users -->
+        <aside class="chat-sidebar-panel">
+            <div class="sidebar-header">
+                <h3><i class="fa-solid fa-circle-nodes"></i> Active Now</h3>
+                <span class="online-badge" id="online-counter">0 online</span>
+            </div>
+            <div class="online-users-list" id="online-users-list">
+                <!-- Dynamically populated -->
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const chatViewport = document.getElementById('chat-messages-viewport');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const onlineUsersList = document.getElementById('online-users-list');
+        const onlineCounter = document.getElementById('online-counter');
+        
+        let lastMessageId = 0;
+        let isFirstLoad = true;
+        let isSending = false;
+        
+        // Escape HTML tags to prevent XSS
+        function escapeHTML(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+        
+        // Auto-scroll viewport to bottom
+        defScrollBottom = () => {
+            chatViewport.scrollTop = chatViewport.scrollHeight;
+        };
+
+        // Render a single message HTML template
+        function renderMessage(msg) {
+            const deleteButton = msg.can_delete 
+                ? `<button class="chat-delete-btn" onclick="deleteChatMessage(${msg.id})" title="Delete Message"><i class="fa-solid fa-trash-can"></i></button>`
+                : '';
+                
+            const messageClass = msg.is_me ? 'msg-outgoing' : 'msg-incoming';
+            
+            return `
+                <div class="chat-message-row ${messageClass}" id="chat-msg-${msg.id}">
+                    <div class="msg-avatar">${escapeHTML(msg.avatar_initial)}</div>
+                    <div class="msg-content-wrapper">
+                        <div class="msg-meta">
+                            <span class="msg-username">@${escapeHTML(msg.username)}</span>
+                            <span class="msg-time">${msg.timestamp}</span>
+                            ${deleteButton}
+                        </div>
+                        <div class="msg-bubble">${escapeHTML(msg.content)}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Fetch new messages from route
+        async function fetchMessages() {
+            try {
+                const url = lastMessageId > 0 
+                    ? `/community/chat/messages?after_id=${lastMessageId}`
+                    : '/community/chat/messages';
+                    
+                const response = await fetch(url);
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    if (isFirstLoad) {
+                        chatViewport.innerHTML = '';
+                        isFirstLoad = false;
+                    }
+                    
+                    if (data.messages && data.messages.length > 0) {
+                        let htmlContent = '';
+                        data.messages.forEach(msg => {
+                            htmlContent += renderMessage(msg);
+                            lastMessageId = Math.max(lastMessageId, msg.id);
+                        });
+                        
+                        chatViewport.insertAdjacentHTML('beforeend', htmlContent);
+                        defScrollBottom();
+                    } else if (isFirstLoad && data.messages.length === 0) {
+                        chatViewport.innerHTML = '<div class="chat-empty-state"><i class="fa-regular fa-message"></i><p>No messages yet. Be the first to start the chat!</p></div>';
+                    }
+                }
+            } catch (err) {
+                console.error("Error fetching chat messages:", err);
+            }
+        }
+
+        // Fetch online users list
+        async function fetchOnlineUsers() {
+            try {
+                const response = await fetch('/community/chat/users');
+                if (response.ok) {
+                    const data = await response.json();
+                    onlineCounter.textContent = `${data.online_count} online`;
+                    
+                    if (data.online_users && data.online_users.length > 0) {
+                        let htmlContent = '';
+                        data.online_users.forEach(username => {
+                            const initial = username[0].upper ? username[0].upper() : username[0].toUpperCase();
+                            htmlContent += `
+                                <div class="online-user-row">
+                                    <span class="online-avatar">${escapeHTML(initial)}</span>
+                                    <span class="online-name">@${escapeHTML(username)}</span>
+                                    <span class="online-indicator"></span>
+                                </div>
+                            `;
+                        });
+                        onlineUsersList.innerHTML = htmlContent;
+                    } else {
+                        onlineUsersList.innerHTML = '<div class="no-users-online">No active users</div>';
+                    }
+                }
+            } catch (err) {
+                console.error("Error fetching online users:", err);
+            }
+        }
+
+        // Send chat message
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const content = chatInput.value.trim();
+            if (!content || isSending) return;
+            
+            isSending = true;
+            chatInput.disabled = true;
+            
+            try {
+                const response = await fetch('/community/chat/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ content: content })
+                });
+                
+                if (response.ok) {
+                    chatInput.value = '';
+                    await fetchMessages(); // Fetch immediately
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Failed to send message.');
+                }
+            } catch (err) {
+                console.error("Network error sending message:", err);
+            } finally {
+                isSending = false;
+                chatInput.disabled = false;
+                chatInput.focus();
+            }
+        });
+
+        // Delete chat message handler
+        window.deleteChatMessage = async (msgId) => {
+            if (!confirm('Are you sure you want to delete this message?')) return;
+            
+            try {
+                const response = await fetch(`/community/chat/delete/${msgId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                if (response.ok) {
+                    const msgRow = document.getElementById(`chat-msg-${msgId}`);
+                    if (msgRow) {
+                        msgRow.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                        msgRow.style.opacity = '0';
+                        msgRow.style.transform = 'scale(0.9)';
+                        setTimeout(() => msgRow.remove(), 300);
+                    }
+                } else {
+                    alert('Could not delete message.');
+                }
+            } catch (err) {
+                console.error("Error deleting message:", err);
+            }
+        };
+
+        // Bootstrap Chat
+        chatInput.focus();
+        fetchMessages();
+        fetchOnlineUsers();
+        
+        // Timers for real-time updates (auto-refresh / polling)
+        const chatInterval = setInterval(fetchMessages, 3000); // Poll messages every 3s
+        const usersInterval = setInterval(fetchOnlineUsers, 8000); // Poll online status every 8s
+        
+        // Clean up intervals on page navigation
+        window.addEventListener('beforeunload', () => {
+            clearInterval(chatInterval);
+            clearInterval(usersInterval);
+        });
+    });
+</script>
+{% endblock %}

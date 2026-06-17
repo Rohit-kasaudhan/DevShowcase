@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}@{{ student.username }}'s Profile | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Profile Hero Card -->
+    <header class="profile-header-card glass-panel">
+        <div class="profile-avatar-large">{{ student.username[0].upper() }}</div>
+        <div class="profile-details">
+            <h1 class="profile-username">@{{ student.username }}</h1>
+            <p class="profile-joined"><i class="fa-regular fa-calendar-days"></i> Student Developer since {{ student.created_at.strftime('%B %Y') }}</p>
+            <p class="profile-bio">{{ student.bio }}</p>
+            <div class="profile-metrics">
+                <span class="metric-pill"><i class="fa-solid fa-code"></i> {{ projects|length }} Projects</span>
+                {% set total_likes = namespace(value=0) %}
+                {% for p in projects %}
+                    {% set total_likes.value = total_likes.value + p.get_likes_count() %}
+                {% endfor %}
+                <span class="metric-pill"><i class="fa-solid fa-heart"></i> {{ total_likes.value }} Likes Received</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Student's Projects Showcase -->
+    <section class="student-projects-section">
+        <h2>Projects Showcase by @{{ student.username }}</h2>
+        
+        {% if projects %}
+            <div class="projects-grid">
+                {% for project in projects %}
+                    <article class="project-card">
+                        <a href="{{ url_for('project.view_project', project_id=project.id) }}" class="card-image-link">
+                            <div class="card-image-container">
+                                {% if project.image_filename %}
+                                    <img src="{{ url_for('static', filename='uploads/' + project.image_filename) }}" alt="{{ project.title }}" loading="lazy">
+                                {% else %}
+                                    <div class="card-placeholder-gradient">
+                                        <i class="fa-solid fa-laptop-code"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </a>
+                        
+                        <div class="card-body">
+                            <h3 class="card-title">
+                                <a href="{{ url_for('project.view_project', project_id=project.id) }}">{{ project.title }}</a>
+                            </h3>
+                            
+                            <p class="card-tagline">{{ project.tagline }}</p>
+                            
+                            <div class="card-tags">
+                                {% for tag in project.tag_list[:3] %}
+                                    <a href="{{ url_for('main.index', tag=tag) }}" class="project-tag">{{ tag }}</a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer">
+                            <div class="card-actions">
+                                <button class="action-btn like-btn {% if current_user.is_authenticated and project.likes.filter_by(user_id=current_user.id).first() %}active{% endif %}" 
+                                        data-project-id="{{ project.id }}">
+                                    <i class="fa-regular fa-heart icon-unliked"></i>
+                                    <i class="fa-solid fa-heart icon-liked"></i>
+                                    <span class="count">{{ project.get_likes_count() }}</span>
+                                </button>
+                                
+                                <button class="action-btn bookmark-btn {% if current_user.is_authenticated and project.bookmarks.filter_by(user_id=current_user.id).first() %}active{% endif %}" 
+                                        data-project-id="{{ project.id }}">
+                                    <i class="fa-regular fa-bookmark icon-unbookmarked"></i>
+                                    <i class="fa-solid fa-bookmark icon-bookmarked"></i>
+                                    <span class="count">{{ project.get_bookmarks_count() }}</span>
+                                </button>
+                            </div>
+                            
+                            {% if project.github_link %}
+                                <a href="{{ project.github_link }}" target="_blank" rel="noopener noreferrer" class="card-github-link">
+                                    <i class="fa-brands fa-github"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state glass-panel">
+                <i class="fa-regular fa-folder-open empty-icon"></i>
+                <h3>No projects published yet</h3>
+                <p>This student hasn't posted any projects to show. Check back later!</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

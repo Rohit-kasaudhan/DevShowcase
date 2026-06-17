@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Project | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-card">
+        <div class="form-header">
+            <h2>Edit Project: {{ project.title }}</h2>
+            <p>Update your project details and media files below.</p>
+        </div>
+        
+        <form action="{{ url_for('project.edit_project', project_id=project.id) }}" method="POST" enctype="multipart/form-data" class="showcase-form">
+            <!-- Basic Details -->
+            <div class="form-section">
+                <h3><i class="fa-solid fa-info-circle"></i> Project Details</h3>
+                
+                <div class="form-group">
+                    <label for="title">Project Title *</label>
+                    <input type="text" id="title" name="title" value="{{ project.title }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tagline">One-line Tagline *</label>
+                    <input type="text" id="tagline" name="tagline" value="{{ project.tagline }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Full Description *</label>
+                    <textarea id="description" name="description" rows="8" required>{{ project.description }}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tags">Tags / Tech Stack</label>
+                    <input type="text" id="tags" name="tags" value="{{ project.tags or '' }}" placeholder="e.g., Python, Flask, CSS">
+                    <span class="field-hint">Comma-separated values.</span>
+                </div>
+            </div>
+            
+            <!-- External Links -->
+            <div class="form-section">
+                <h3><i class="fa-solid fa-link"></i> Project Links</h3>
+                
+                <div class="form-group">
+                    <label for="github_link"><i class="fa-brands fa-github"></i> GitHub Repository Link</label>
+                    <input type="url" id="github_link" name="github_link" value="{{ project.github_link or '' }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="demo_link"><i class="fa-solid fa-globe"></i> Live Demo Link (Optional)</label>
+                    <input type="url" id="demo_link" name="demo_link" value="{{ project.demo_link or '' }}">
+                </div>
+            </div>
+            
+            <!-- File Uploads -->
+            <div class="form-section">
+                <h3><i class="fa-solid fa-paperclip"></i> Replace Project Media</h3>
+                <p class="section-notice">Only upload a file if you wish to replace the current media.</p>
+                
+                <div class="form-row">
+                    <div class="form-group file-upload-group">
+                        <label for="image"><i class="fa-solid fa-image"></i> Project Cover Image</label>
+                        {% if project.image_filename %}
+                            <div class="current-media-preview">
+                                <span class="badge">Current File</span>
+                                <span class="filename">{{ project.image_filename }}</span>
+                            </div>
+                        {% endif %}
+                        <div class="file-drop-area">
+                            <span class="fake-btn">Choose Image</span>
+                            <span class="file-msg">or drag and drop file here</span>
+                            <input class="file-input" type="file" id="image" name="image" accept="image/*">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group file-upload-group">
+                        <label for="video"><i class="fa-solid fa-video"></i> Demo Video</label>
+                        {% if project.video_filename %}
+                            <div class="current-media-preview">
+                                <span class="badge">Current File</span>
+                                <span class="filename">{{ project.video_filename }}</span>
+                            </div>
+                        {% endif %}
+                        <div class="file-drop-area">
+                            <span class="fake-btn">Choose Video</span>
+                            <span class="file-msg">or drag and drop file here</span>
+                            <input class="file-input" type="file" id="video" name="video" accept="video/*">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions-bar">
+                <a href="{{ url_for('project.view_project', project_id=project.id) }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-save"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    document.querySelectorAll('.file-input').forEach(input => {
+        const dropArea = input.closest('.file-drop-area');
+        const fileMsg = dropArea.querySelector('.file-msg');
+        
+        input.addEventListener('change', (e) => {
+            if (input.files.length > 0) {
+                fileMsg.textContent = input.files[0].name;
+                dropArea.classList.add('has-file');
+            } else {
+                fileMsg.textContent = "or drag and drop file here";
+                dropArea.classList.remove('has-file');
+            }
+        });
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => {
+                dropArea.classList.add('is-dragover');
+            }, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => {
+                dropArea.classList.remove('is-dragover');
+            }, false);
+        });
+    });
+</script>
+{% endblock %}

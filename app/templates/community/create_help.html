@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Ask for Help | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-card">
+        <div class="form-header">
+            <h2>Request Community Help</h2>
+            <p>Describe your issue, paste compiler errors, or detail your development goals. The community is here to assist.</p>
+        </div>
+        
+        <form action="{{ url_for('community.create_help_request') }}" method="POST" class="showcase-form">
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="title">Title / Short Summary *</label>
+                    <input type="text" id="title" name="title" placeholder="E.g., SQLite database locked error on route checkout" required>
+                    <span class="field-hint">Make it specific. E.g., include name of library or tool causing issues.</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <select id="category" name="category" required>
+                        <option value="" disabled selected>Select a Category</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                    <span class="field-hint">Choose the area that best describes your question.</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="content">Describe your problem in detail *</label>
+                    <textarea id="content" name="content" rows="10" placeholder="What are you trying to do? What errors do you see? Add code snippets and logs to help others debug." required></textarea>
+                    <span class="field-hint">Be clear! Paste error messages, stack traces, and relevant code.</span>
+                </div>
+            </div>
+            
+            <div class="form-actions-bar">
+                <a href="{{ url_for('community.help_index') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane"></i> Post Request
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

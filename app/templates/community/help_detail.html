@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ help_request.title }} | Help Hub{% endblock %}
+
+{% block content %}
+<div class="help-detail-container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-nav">
+        <a href="{{ url_for('community.help_index') }}"><i class="fa-solid fa-arrow-left"></i> Back to Help Hub</a>
+    </div>
+
+    <!-- Main Question Box -->
+    <article class="help-question-card glass-panel">
+        <header class="question-header">
+            <div class="question-meta">
+                <span class="badge category-badge cat-{{ help_request.category.lower().replace('/', '-') }}">{{ help_request.category }}</span>
+                <span class="meta-date"><i class="fa-regular fa-calendar"></i> Posted on {{ help_request.created_at.strftime('%b %d, %Y at %I:%M %p') }}</span>
+            </div>
+            
+            <h1 class="question-title">{{ help_request.title }}</h1>
+            
+            <div class="question-author-details">
+                <a href="{{ url_for('main.student_profile', username=help_request.author.username) }}" class="question-author">
+                    <span class="author-avatar-md">{{ help_request.author.username[0].upper() }}</span>
+                    <div class="author-text-info">
+                        <h4>@{{ help_request.author.username }}</h4>
+                        <p class="author-joined">Student Creator</p>
+                    </div>
+                    {% if help_request.author.is_online %}
+                        <span class="online-status-dot" title="Online"></span>
+                    {% endif %}
+                </a>
+            </div>
+        </header>
+        
+        <div class="question-body">
+            {{ help_request.content }}
+        </div>
+    </article>
+
+    <!-- Replies Showcase Header -->
+    <section class="replies-section">
+        <h2 class="replies-count-title">
+            <i class="fa-regular fa-comments"></i> Discussion ({{ help_request.replies.count() }})
+        </h2>
+
+        <!-- Threaded Replies List -->
+        <div class="replies-list">
+            {% if top_level_replies %}
+                {% for reply in top_level_replies %}
+                    <!-- Top Level Reply -->
+                    <div class="reply-thread-wrapper" id="reply-{{ reply.id }}">
+                        <div class="reply-card top-level-reply glass-panel">
+                            <div class="reply-header">
+                                <div class="reply-author-info">
+                                    <span class="author-avatar-sm">{{ reply.author.username[0].upper() }}</span>
+                                    <span class="username-text">
+                                        <a href="{{ url_for('main.student_profile', username=reply.author.username) }}">@{{ reply.author.username }}</a>
+                                    </span>
+                                    {% if reply.author.is_online %}
+                                        <span class="online-status-dot" title="Online"></span>
+                                    {% endif %}
+                                </div>
+                                <span class="reply-date">{{ reply.created_at.strftime('%b %d, %Y at %I:%M %p') }}</span>
+                            </div>
+                            
+                            <div class="reply-body">
+                                {{ reply.content }}
+                            </div>
+                            
+                            <div class="reply-actions">
+                                {% if current_user.is_authenticated %}
+                                    <button class="btn-reply-toggle" onclick="toggleReplyForm({{ reply.id }})">
+                                        <i class="fa-solid fa-reply"></i> Reply
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Threaded Reply Input Form (Hidden by default) -->
+                        {% if current_user.is_authenticated %}
+                            <div class="nested-reply-form-container" id="reply-form-{{ reply.id }}" style="display: none;">
+                                <form action="{{ url_for('community.post_help_reply', request_id=help_request.id) }}" method="POST" class="reply-form-inline">
+                                    <input type="hidden" name="parent_id" value="{{ reply.id }}">
+                                    <textarea name="content" placeholder="Write a public reply to @{{ reply.author.username }}..." rows="3" required></textarea>
+                                    <div class="form-actions">
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleReplyForm({{ reply.id }})">Cancel</button>
+                                        <button type="submit" class="btn btn-primary btn-sm">Post Reply</button>
+                                    </div>
+                                </form>
+                            </div>
+                        {% endif %}
+
+                        <!-- Child / Indented Replies -->
+                        {% if child_replies_map.get(reply.id) %}
+                            <div class="child-replies-list">
+                                {% for child in child_replies_map.get(reply.id) %}
+                                    <div class="reply-card child-reply glass-panel" id="reply-{{ child.id }}">
+                                        <div class="reply-header">
+                                            <div class="reply-author-info">
+                                                <span class="author-avatar-sm">{{ child.author.username[0].upper() }}</span>
+                                                <span class="username-text">
+                                                    <a href="{{ url_for('main.student_profile', username=child.author.username) }}">@{{ child.author.username }}</a>
+                                                </span>
+                                                {% if child.author.is_online %}
+                                                    <span class="online-status-dot" title="Online"></span>
+                                                {% endif %}
+                                                <span class="replied-to-label"><i class="fa-solid fa-caret-right"></i> replied to @{{ reply.author.username }}</span>
+                                            </div>
+                                            <span class="reply-date">{{ child.created_at.strftime('%b %d, %Y at %I:%M %p') }}</span>
+                                        </div>
+                                        
+                                        <div class="reply-body">
+                                            {{ child.content }}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-replies-yet glass-panel">
+                    <p>No replies yet. Be the first to offer guidance!</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Add Main Level Reply (Always visible at bottom for authenticated users) -->
+        {% if current_user.is_authenticated %}
+            <div class="main-reply-box glass-panel">
+                <h3>Post a Public Response</h3>
+                <form action="{{ url_for('community.post_help_reply', request_id=help_request.id) }}" method="POST" class="showcase-form">
+                    <div class="form-group">
+                        <textarea name="content" rows="5" placeholder="Share your expertise, suggest debug steps, or link documentation..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-paper-plane"></i> Publish Response
+                    </button>
+                </form>
+            </div>
+        {% else %}
+            <div class="login-prompt-box glass-panel">
+                <p>You must be logged in to participate in the discussion. <a href="{{ url_for('auth.login', next=request.path) }}">Log In</a> or <a href="{{ url_for('auth.register') }}">Register</a>.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function toggleReplyForm(replyId) {
+        const formContainer = document.getElementById(`reply-form-${replyId}`);
+        if (formContainer) {
+            if (formContainer.style.display === 'none') {
+                formContainer.style.display = 'block';
+                // Focus the textarea
+                formContainer.querySelector('textarea').focus();
+            } else {
+                formContainer.style.display = 'none';
+            }
+        }
+    }
+</script>
+{% endblock %}

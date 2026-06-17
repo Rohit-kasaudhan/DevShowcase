@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}About the Developer | DevShowcase{% endblock %}
+
+{% block content %}
+<div class="about-page-container">
+    <!-- Profile & Intro Section -->
+    <section class="about-hero-section glass-panel">
+        <div class="about-profile-photo-wrapper">
+            <!-- Sleek CSS design visual placeholder for profile photo -->
+            <div class="about-photo-placeholder">
+                <i class="fa-solid fa-user-tie"></i>
+                <div class="photo-glow-ring"></div>
+            </div>
+        </div>
+        
+        <div class="about-intro-details">
+            <span class="badge badge-creator">Creator & Developer</span>
+            <h1>Rohit Kasaudhan</h1>
+            <h3 class="gradient-text">Creator and Developer of DevShowcase</h3>
+            <p class="developer-bio">
+                I am a Computer Science and Engineering Student passionate about software development, AI/ML, web technologies, and building collaborative platforms that help student developers showcase their work and scale their portfolios.
+            </p>
+            <div class="hero-social-shortcuts">
+                <a href="https://rohitkasaudhan.com.np" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="Personal Website">
+                    <i class="fa-solid fa-globe"></i>
+                </a>
+                <a href="https://linkedin.com/in/rohit-kasaudhan/" target="_blank" rel="noopener noreferrer" class="social-icon-btn" title="LinkedIn Profile">
+                    <i class="fa-brands fa-linkedin"></i>
+                </a>
+                <a href="mailto:ksdrohit28@gmail.com" class="social-icon-btn" title="Email Developer">
+                    <i class="fa-solid fa-envelope"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills & Vision Grid -->
+    <div class="about-info-grid">
+        <!-- Vision & Mission -->
+        <section class="vision-mission-card glass-panel">
+            <h2><i class="fa-solid fa-compass"></i> Vision & Mission</h2>
+            
+            <div class="vision-box">
+                <h3>Our Vision</h3>
+                <p>To empower every student developer with a centralized platform to amplify their voice, catalog their creations, and build a lasting, high-performance professional portfolio that opens doors to industry opportunities.</p>
+            </div>
+            
+            <div class="mission-box">
+                <h3>Our Mission</h3>
+                <p>Providing a secure, open-source, and free repository equipped with collaborative guidance hubs and real-time chatrooms to foster peer-to-peer programming, collaborative troubleshooting, and open resource sharing.</p>
+            </div>
+        </section>
+
+        <!-- Skill Sets -->
+        <section class="skills-card glass-panel">
+            <h2><i class="fa-solid fa-bolt"></i> Technical Skills</h2>
+            <p class="skills-intro-text">Technologies, languages, and frameworks used in building DevShowcase and other projects:</p>
+            
+            <div class="skills-category-group">
+                <h3>Languages & Frameworks</h3>
+                <div class="skills-list">
+                    <span class="skill-tag">Python</span>
+                    <span class="skill-tag">Flask</span>
+                    <span class="skill-tag">SQLAlchemy</span>
+                    <span class="skill-tag">JavaScript (ES6+)</span>
+                    <span class="skill-tag">HTML5 & CSS3</span>
+                </div>
+            </div>
+            
+            <div class="skills-category-group">
+                <h3>Databases & Infrastructure</h3>
+                <div class="skills-list">
+                    <span class="skill-tag">SQLite</span>
+                    <span class="skill-tag">MySQL</span>
+                    <span class="skill-tag">Git & GitHub</span>
+                    <span class="skill-tag">Responsive Layouts</span>
+                    <span class="skill-tag">REST APIs</span>
+                </div>
+            </div>
+
+            <div class="skills-category-group">
+                <h3>Specializations</h3>
+                <div class="skills-list">
+                    <span class="skill-tag">AI/ML Models</span>
+                    <span class="skill-tag">Platform Engineering</span>
+                    <span class="skill-tag">Software Architecture</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Contact Section -->
+    <section id="contact-developer" class="contact-developer-section glass-panel">
+        <div class="contact-info-block">
+            <h2>Get In Touch</h2>
+            <p>Have ideas for new features, bug reports, or partnership opportunities? Let's collaborate and build better platforms together.</p>
+            
+            <div class="contact-methods">
+                <div class="contact-method-row">
+                    <i class="fa-solid fa-globe row-icon"></i>
+                    <div class="method-details">
+                        <span>Personal Website</span>
+                        <a href="https://rohitkasaudhan.com.np" target="_blank" rel="noopener noreferrer">rohitkasaudhan.com.np</a>
+                    </div>
+                </div>
+                
+                <div class="contact-method-row">
+                    <i class="fa-brands fa-linkedin row-icon"></i>
+                    <div class="method-details">
+                        <span>LinkedIn</span>
+                        <a href="https://linkedin.com/in/rohit-kasaudhan/" target="_blank" rel="noopener noreferrer">linkedin.com/in/rohit-kasaudhan/</a>
+                    </div>
+                </div>
+                
+                <div class="contact-method-row">
+                    <i class="fa-solid fa-envelope row-icon"></i>
+                    <div class="method-details">
+                        <span>Email</span>
+                        <a href="mailto:ksdrohit28@gmail.com">ksdrohit28@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="contact-action-block">
+            <div class="contact-visual-deco">
+                <i class="fa-solid fa-paper-plane plane-icon"></i>
+            </div>
+            <a href="https://rohitkasaudhan.com.np" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-large btn-visit-website">
+                Visit Website <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+        </div>
+    </section>
+</div>
+{% endblock %}
